@@ -2,6 +2,7 @@
 
 What each version added or changed, newest first. Versions before 0.16.0 are not listed separately.
 
+- **Extra magic item sources for the treasure roller (0.50.0).** Add-on modules can now add their own magic items to the Roll Treasure window (API version 4, `registerMagicSource`). Each one shows as a line "(name) (% of magic items)": each magic item the roller makes first rolls d%, and at or under that number it comes from the module's table instead of the DMG or UA tables. The first module to use it is Fantastic Treasures. With no such module installed nothing changes.
 - **No doubled weapon bonus (0.49.1).** A magic weapon whose name already carries its bonus ("Sword +1") no longer shows it twice in the Weapons list ("Sword +1 +1"). Weapons named without the bonus still show it after the name.
 - **Gary Gygax's clarifications (0.49.0).** Rules changes taken from Gary Gygax's answers on the Dragonsfoot forums (collected as "Gary's Clarifications"):
   - Back stab uses the thief (or assassin) attack table, even for a multi-classed character whose other class hits more easily.

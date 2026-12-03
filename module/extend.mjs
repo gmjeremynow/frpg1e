@@ -83,8 +83,19 @@ export function showClasses(keys) { for (const k of keys) HIDDEN_CLASSES.delete(
 export const EXTRA_WEAPON_NAMES = new Set();
 export function registerWeaponNames(names) { for (const n of names ?? []) if (n) EXTRA_WEAPON_NAMES.add(String(n)); }
 
+/**
+ * Extra magic item sources for the treasure roller (API version 4).
+ * def: { id, label, chance: () => percent 0-100 (usually a world setting),
+ *        roll: async ({ only, exclude }) => result | null }
+ * A result is the same shape rollMagicItem returns: { kind: "magic", label, detail, value: null, data, missing }.
+ * Each magic item roll first checks every source: on d% at or under its chance, its own roll is used
+ * (returning null falls back to the DMG/UA tables). only/exclude carry the DMG kinds the treasure type asks for.
+ */
+export const MAGIC_SOURCES = new Map();
+export function registerMagicSource(def) { if (def?.id && typeof def.roll === "function") MAGIC_SOURCES.set(def.id, def); }
+
 export const api = Object.freeze({
-  version: 3,
-  registerRace, hideRaces, showRaces, registerClass, registerSpellProgression, registerSpellList, registerProficiencyGroup, hideClasses, showClasses, registerWeaponNames,
+  version: 4,
+  registerRace, hideRaces, showRaces, registerClass, registerSpellProgression, registerSpellList, registerProficiencyGroup, hideClasses, showClasses, registerWeaponNames, registerMagicSource,
   CLASSES, SPELL_PROGRESSION, RACE_DEFS
 });

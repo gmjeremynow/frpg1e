@@ -3,8 +3,10 @@
  * (DMG tables III-III.H, or the revised tables of UA p.84-89).
  * Treasure types A-Z (coins, gems, jewelry, maps or magic) from the MM appendix, p.105.
  */
+import { MAGIC_SOURCES } from "./extend.mjs";
 const ID = "frpg1e";
 const { DialogV2 } = foundry.applications.api;
+let _chances = null;   // per-roll chances for extra magic item sources, set by rollTreasure from the dialog
 
 let _tables = null, _gems = null;
 async function load() {
@@ -186,6 +188,14 @@ const kindOf = n => Object.keys(MAGIC_KINDS).find(k => n >= MAGIC_KINDS[k][0] &&
 
 /** Roll one magic item. source: "DMG" or "UA". only: kinds to keep (others are rerolled); exclude: kinds to reroll. */
 export async function rollMagicItem(source = "UA", { only = null, exclude = [] } = {}) {
+  for (const s of MAGIC_SOURCES.values()) {
+    const pct = Number(_chances?.[s.id] ?? s.chance?.() ?? 0);
+    if (!(pct > 0)) continue;
+    const n = await d100();
+    if (n > pct) continue;
+    const r = await s.roll({ only, exclude });
+    if (r) { r.detail = `${s.label}: d% ${n} vs ${pct}%; ${r.detail ?? ""}`; return r; }
+  }
   const { tables } = await load();
   let n = await d100();
   for (let i = 0; i < 100 && ((only && !only.includes(kindOf(n))) || exclude.includes(kindOf(n))); i++) n = await d100();
@@ -340,20 +350,27 @@ export async function treasureDialog({ types = "", individuals = 1, title = "Rol
     <div class="row"><span class="lbl">Magic item tables</span><select name="source">
       <option value="UA" ${src === "UA" ? "selected" : ""}>UA (revised)</option>
       <option value="DMG" ${src === "DMG" ? "selected" : ""}>DMG</option></select></div>
+    ${[...MAGIC_SOURCES.values()].map(s => `<div class="row"><span class="lbl">${s.label} (% of magic items)</span><input type="number" name="src-${s.id}" value="${Number(s.chance?.() ?? 0)}" min="0" max="100" class="w4"></div>`).join("")}
     <p class="hint">Treasure types A-Z from the MM (p.105). Edit the letters to those that apply (for example only the individual types when the monsters are not in their lair). The MM advises scaling treasure down for few monsters and up for many.</p></div>`;
   const res = await DialogV2.wait({
     window: { title }, classes: ["frpg1e-dialog"], content, rejectClose: false,
     buttons: [{ action: "roll", label: "Roll", default: true, callback: (ev, b) => {
       const e = b.form.elements;
       return { types: e.types.value, individuals: Math.max(1, Number(e.individuals.value) || 1), gems: Number(e.gems.value) || 0,
-        jewelry: Number(e.jewelry.value) || 0, magic: Number(e.magic.value) || 0, source: e.source.value };
+        jewelry: Number(e.jewelry.value) || 0, magic: Number(e.magic.value) || 0, source: e.source.value,
+        chances: Object.fromEntries([...MAGIC_SOURCES.keys()].map(id => [id, Math.max(0, Math.min(100, Number(e[`src-${id}`]?.value) || 0))])) };
     } }]
   });
   if (!res) return;
   return rollTreasure(res);
 }
 
-export async function rollTreasure({ types = "", individuals = 1, gems = 0, jewelry = 0, magic = 0, source = "UA" } = {}) {
+export async function rollTreasure({ types = "", individuals = 1, gems = 0, jewelry = 0, magic = 0, source = "UA", chances = null } = {}) {
+  _chances = chances;
+  try { return await _rollTreasure({ types, individuals, gems, jewelry, magic, source }); } finally { _chances = null; }
+}
+
+async function _rollTreasure({ types, individuals, gems, jewelry, magic, source }) {
   const results = [];
   const tt = parseTreasureTypes(types);
   const typed = tt.length ? await rollTreasureTypes(tt, { individuals, source }) : null;
@@ -374,7 +391,7 @@ export async function rollTreasure({ types = "", individuals = 1, gems = 0, jewe
     <div class="card-buttons"><button type="button" data-card-action="treasure-give">Give to selected token</button></div></div>`;
   return ChatMessage.create({
     content, whisper: ChatMessage.getWhisperRecipients("GM"), speaker: { alias: "Treasure" },
-    flags: { [ID]: { type: "treasure", items: results.filter(r => r.data).map(r => r.data), coins: typed?.coins ?? null } }
+    flags: { [ID]: { type: "treasure", items: results.flatMap(r => [r.data, ...(r.more ?? [])]).filter(Boolean), coins: typed?.coins ?? null } }
   });
 }
 
