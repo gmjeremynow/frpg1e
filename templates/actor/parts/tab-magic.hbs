@@ -29,7 +29,7 @@
           {{/if}}
           <button type="button" class="mini" data-action="itemCreate" data-type="spell" data-list="{{../list}}" data-level="{{level}}" title="Add spell"><i class="fa-solid fa-plus"></i></button>
         </div>
-        <div class="spell-level-body">{{#each spells}}{{> "systems/frpg1e/templates/actor/parts/spell-row.hbs"}}{{/each}}</div>
+        <div class="spell-level-body"{{#if collapsed}} hidden{{/if}}>{{#each spells}}{{> "systems/frpg1e/templates/actor/parts/spell-row.hbs"}}{{/each}}</div>
       </div>
       {{/each}}
     </div>

@@ -642,6 +642,8 @@ export class CharacterSheet extends ADnDActorSheet {
     toggleFold(`${this.actor.id}.${target.dataset.list}.${target.dataset.level}`);
     const box = target.closest(".spell-level");
     const closed = box.classList.toggle("collapsed");
+    // hide with the attribute too, so it works even if a cached stylesheet lacks the rule
+    box.querySelector(".spell-level-body")?.toggleAttribute("hidden", closed);
     target.setAttribute("aria-expanded", String(!closed));
   }
   static #onCast(event, target) {

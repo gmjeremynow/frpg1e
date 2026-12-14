@@ -224,7 +224,7 @@
 .frpg1e .spell-level-head .lvl.fold { cursor: pointer; display: inline-flex; align-items: center; gap: 6px; text-decoration: none; }
 .frpg1e .spell-level-head .lvl.fold .caret { font-size: 12px; width: 10px; transition: transform 0.15s; }
 .frpg1e .spell-level.collapsed .spell-level-head .lvl.fold .caret { transform: rotate(-90deg); }
-.frpg1e .spell-level.collapsed .spell-level-body { display: none; }
+.frpg1e .spell-level.collapsed .spell-level-body, .frpg1e .spell-level-body[hidden] { display: none; }
 .frpg1e .spell-row { display: grid; grid-template-columns: 70px minmax(140px, 1.1fr) 2fr auto auto auto; align-items: center; gap: 6px; padding: 3px 0; border-bottom: 1px dotted var(--rule); }
 .frpg1e .mem { display: flex; align-items: center; gap: 3px; }
 .frpg1e .tiny { width: 18px; height: 18px; font-size: 12px; }
