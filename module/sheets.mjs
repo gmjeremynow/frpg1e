@@ -344,6 +344,23 @@ class ADnDActorSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
   }
 }
 
+/* Collapsed spell sections (cantrips, each spell level), kept per user and actor in this browser */
+const SPELL_FOLD_KEY = "frpg1e.collapsedSpellLevels";
+let spellFolds = null;
+function foldSet() {
+  if (!spellFolds) {
+    try { spellFolds = new Set(JSON.parse(globalThis.localStorage?.getItem(SPELL_FOLD_KEY) ?? "[]")); }
+    catch (e) { spellFolds = new Set(); }
+  }
+  return spellFolds;
+}
+function toggleFold(key) {
+  const set = foldSet();
+  if (set.has(key)) set.delete(key); else set.add(key);
+  try { globalThis.localStorage?.setItem(SPELL_FOLD_KEY, JSON.stringify([...set])); } catch (e) { /* storage unavailable: keep for this session */ }
+}
+const byName = (x, y) => x.name.localeCompare(y.name, undefined, { sensitivity: "base", numeric: true });
+
 /* ================================================================== */
 /*  Character sheet                                                     */
 /* ================================================================== */
@@ -360,6 +377,7 @@ export class CharacterSheet extends ADnDActorSheet {
       classAdd: CharacterSheet.#onClassAdd,
       classRemove: CharacterSheet.#onClassRemove,
       memorize: CharacterSheet.#onMemorize,
+      toggleSpellLevel: CharacterSheet.#onToggleSpellLevel,
       cast: CharacterSheet.#onCast,
       systemShock: CharacterSheet.#onSystemShock,
       resurrection: CharacterSheet.#onResurrection,
@@ -514,20 +532,22 @@ export class CharacterSheet extends ADnDActorSheet {
       const slots = s.spellSlots[list] ?? [];
       const ofList = spellItems.filter(i => i.system.list === list);
       const maxLevel = Math.max(slots.length, ...ofList.map(i => i.system.level), 0);
-      const cantrips = ofList.filter(i => i.system.level === 0);
+      const cantrips = ofList.filter(i => i.system.level === 0).sort(byName);
       const cantripMem = cantrips.reduce((t, i) => t + i.system.memorized, 0);
       // UA p.45: a magic-user may retain up to four cantrips in place of one 1st-level spell
       const cantripSlots = Math.ceil(cantripMem / 4);
       const levels = [];
       if (cantrips.length || (["magicuser", "illusionist"].includes(list) && slots.length)) {
-        levels.push({ level: 0, ord: "Cantrips", cantrip: true, used: cantripMem, slotsUsed: cantripSlots, spells: cantrips });
+        levels.push({ level: 0, ord: "Cantrips", cantrip: true, used: cantripMem, slotsUsed: cantripSlots, spells: cantrips,
+          collapsed: foldSet().has(`${a.id}.${list}.0`) });
       }
       for (let lvl = 1; lvl <= maxLevel; lvl++) {
-        const spells = ofList.filter(i => i.system.level === lvl);
+        const spells = ofList.filter(i => i.system.level === lvl).sort(byName);
         const used = spells.reduce((t, i) => t + i.system.memorized, 0) + (lvl === 1 ? cantripSlots : 0);
         const max = slots[lvl - 1] ?? 0;
         levels.push({ level: lvl, ord: `${ORD[lvl]} level`, max, used, over: used > max, spells, extra: s.extraSlots[list]?.[lvl - 1] ?? 0,
-          cantripNote: lvl === 1 && cantripSlots ? `includes ${cantripSlots} for cantrips` : "" });
+          cantripNote: lvl === 1 && cantripSlots ? `includes ${cantripSlots} for cantrips` : "",
+          collapsed: foldSet().has(`${a.id}.${list}.${lvl}`) });
       }
       return { list, label: LISTS[list] ?? list, levels };
     }).filter(l => l.levels.length);
@@ -617,6 +637,12 @@ export class CharacterSheet extends ADnDActorSheet {
     if (!item) return;
     const delta = Number(target.dataset.delta);
     return item.update({ "system.memorized": Math.max(0, item.system.memorized + delta) });
+  }
+  static #onToggleSpellLevel(event, target) {
+    toggleFold(`${this.actor.id}.${target.dataset.list}.${target.dataset.level}`);
+    const box = target.closest(".spell-level");
+    const closed = box.classList.toggle("collapsed");
+    target.setAttribute("aria-expanded", String(!closed));
   }
   static #onCast(event, target) {
     const item = this.actor.items.get(target.closest("[data-item-id]").dataset.itemId);

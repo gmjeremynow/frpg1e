@@ -16,9 +16,9 @@
     <div class="box spell-list">
       <h3 class="box-title">{{label}} Spells</h3>
       {{#each levels}}
-      <div class="spell-level">
+      <div class="spell-level{{#if collapsed}} collapsed{{/if}}">
         <div class="spell-level-head">
-          <span class="lvl">{{ord}}</span>
+          <a class="lvl fold" data-action="toggleSpellLevel" data-list="{{../list}}" data-level="{{level}}" aria-expanded="{{#if collapsed}}false{{else}}true{{/if}}" title="Show or hide these spells"><i class="fa-solid fa-caret-down caret"></i>{{ord}}</a>
           {{#if cantrip}}
           <span class="slots" title="Cantrips memorized">{{used}}</span>
           <span class="hint">four cantrips in place of one 1st level spell{{#if slotsUsed}} (using {{slotsUsed}}){{/if}}</span>
@@ -29,7 +29,7 @@
           {{/if}}
           <button type="button" class="mini" data-action="itemCreate" data-type="spell" data-list="{{../list}}" data-level="{{level}}" title="Add spell"><i class="fa-solid fa-plus"></i></button>
         </div>
-        {{#each spells}}{{> "systems/frpg1e/templates/actor/parts/spell-row.hbs"}}{{/each}}
+        <div class="spell-level-body">{{#each spells}}{{> "systems/frpg1e/templates/actor/parts/spell-row.hbs"}}{{/each}}</div>
       </div>
       {{/each}}
     </div>

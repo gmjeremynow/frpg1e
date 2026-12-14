@@ -2,6 +2,7 @@
 
 What each version added or changed, newest first. Versions before 0.16.0 are not listed separately.
 
+- **Folding spell levels, alphabetical spells (0.50.1).** On the Magic tab of character and NPC sheets, click a heading (Cantrips, 1st level, 2nd level...) to fold that section shut or open it again; the slot count and the + button stay visible. Each user's folds are remembered per character in their own browser. Spells within cantrips and each level are always listed in alphabetical order.
 - **Extra magic item sources for the treasure roller (0.50.0).** Add-on modules can now add their own magic items to the Roll Treasure window (API version 4, `registerMagicSource`). Each one shows as a line "(name) (% of magic items)": each magic item the roller makes first rolls d%, and at or under that number it comes from the module's table instead of the DMG or UA tables. The first module to use it is Fantastic Treasures. With no such module installed nothing changes.
 - **No doubled weapon bonus (0.49.1).** A magic weapon whose name already carries its bonus ("Sword +1") no longer shows it twice in the Weapons list ("Sword +1 +1"). Weapons named without the bonus still show it after the name.
 - **Gary Gygax's clarifications (0.49.0).** Rules changes taken from Gary Gygax's answers on the Dragonsfoot forums (collected as "Gary's Clarifications"):
