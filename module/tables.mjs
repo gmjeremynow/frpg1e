@@ -1054,3 +1054,13 @@ export function classAbilityShortfall(key, def, abilities) {
   for (const [k, v] of Object.entries(maxs)) if ((abilities?.[k]?.value ?? 0) > v) out.push(`${AB_NAMES[k] ?? k} ${abilities?.[k]?.value ?? 0} (most ${v})`);
   return out.join(", ");
 }
+
+/** DMG p.12 Secondary Skills Table (d100). null = no skill of measurable worth; "twice" = roll twice ignoring this result. */
+export const SECONDARY_SKILLS = [
+  [1, 2, "Armorer"], [3, 4, "Bowyer/fletcher"], [5, 10, "Farmer/gardener"], [11, 14, "Fisher (netting)"], [15, 20, "Forester"],
+  [21, 23, "Gambler"], [24, 27, "Hunter/fisher (hook and line)"], [28, 32, "Husbandman (animal husbandry)"], [33, 34, "Jeweler/lapidary"],
+  [35, 37, "Leather worker/tanner"], [38, 39, "Limner/painter"], [40, 42, "Mason/carpenter"], [43, 44, "Miner"],
+  [45, 46, "Navigator (fresh or salt water)"], [47, 49, "Sailor (fresh or salt)"], [50, 51, "Shipwright (boats or ships)"],
+  [52, 54, "Tailor/weaver"], [55, 57, "Teamster/freighter"], [58, 60, "Trader/barterer"], [61, 64, "Trapper/furrier"],
+  [65, 67, "Woodworker/cabinetmaker"], [68, 85, null], [86, 100, "twice"]
+];

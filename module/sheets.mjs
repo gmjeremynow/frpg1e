@@ -182,6 +182,7 @@ class ADnDActorSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
       profRoll: ADnDActorSheet.#onProfRoll,
       abilityCheck: ADnDActorSheet.#onAbilityCheck,
       profWeaponAdd: ADnDActorSheet.#onProfWeaponAdd,
+      secondaryRoll: ADnDActorSheet.#onSecondaryRoll,
       profWeaponRemove: ADnDActorSheet.#onProfWeaponRemove,
       chargeAdjust: ADnDActorSheet.#onChargeAdjust,
       magicWeapon: ADnDActorSheet.#onMagicWeapon,
@@ -273,6 +274,26 @@ class ADnDActorSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
   static #onProfRoll(event, target) {
     const item = this.actor.items.get(target.closest("[data-item-id]")?.dataset.itemId);
     if (item) return Rolls.rollProficiency(this.actor, item, { fast: event.shiftKey });
+  }
+  /** DMG p.12: roll d100 on the Secondary Skills Table; 86-00 means roll twice, ignoring 86-00 thereafter. */
+  static async #onSecondaryRoll() {
+    const { SECONDARY_SKILLS } = await import("./tables.mjs");
+    const look = n => SECONDARY_SKILLS.find(([lo, hi]) => n >= lo && n <= hi)[2];
+    const rolls = [], skills = [];
+    const first = await new Roll("1d100").evaluate(); rolls.push(first);
+    let res = look(first.total);
+    if (res === "twice") {
+      for (let i = 0; i < 2; i++) {
+        let r, v;
+        do { r = await new Roll("1d100").evaluate(); rolls.push(r); v = look(r.total); } while (v === "twice");
+        if (v && !skills.includes(v)) skills.push(v);
+      }
+    } else if (res) skills.push(res);
+    const text = skills.join(", ") || "No skill of measurable worth";
+    await this.actor.update({ "system.profs.secondary": text });
+    const list = rolls.map(r => r.total).join(", ");
+    return ChatMessage.create({ speaker: ChatMessage.getSpeaker({ actor: this.actor }), rolls,
+      content: `<p><strong>Secondary skill</strong> (DMG p.12): ${foundry.utils.escapeHTML ? foundry.utils.escapeHTML(text) : text}</p><p class="hint">d100: ${list}${res === "twice" ? " (86-00: roll twice)" : ""}</p>` });
   }
   static #onProfWeaponAdd() {
     const list = foundry.utils.deepClone(this.actor._source.system.profs?.weapons ?? []);

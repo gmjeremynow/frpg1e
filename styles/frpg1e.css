@@ -777,3 +777,6 @@ body .frpg1e .npc-sheet .vital-label { font-size: 9px !important; letter-spacing
 .frpg1e .vital.hp .hp-state { display: block; font-size: 10px; font-weight: 700; line-height: 1.1; white-space: nowrap; color: var(--blood, #8a1c1c); }
 .frpg1e .vital.hp .hp-state.dead { font-size: 12px; text-transform: uppercase; letter-spacing: .05em; }
 .frpg1e .class-warn { color: var(--blood, #8a1c1c); font-size: 12px; font-style: italic; margin-top: 2px; }
+
+/* DMG secondary skills (0.50.3) */
+.frpg1e .secondary-skills input[type="text"] { width: 100%; }

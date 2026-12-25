@@ -94,7 +94,9 @@ export class CharacterData extends foundry.abstract.TypeDataModel {
       // Proficiencies (DSG/WSG): weapons the character is proficient with, and slots the DM grants beyond the table
       profs: new f.SchemaField({
         weapons: new f.ArrayField(new f.SchemaField({ name: str(""), spec: str("", { choices: ["", "single", "double"] }), bow: bool(false) }), { initial: [] }),
-        extraWeapon: int(0), extraNonweapon: int(0)
+        extraWeapon: int(0), extraNonweapon: int(0),
+        // DMG p.12 secondary skills: free text, one or two skills
+        secondary: str("")
       }),
       extraSlots: new f.SchemaField({
         cleric: new f.ArrayField(int(0), { initial: [] }),
