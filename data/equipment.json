@@ -1457,13 +1457,14 @@
       "description": "<p>Tack and Harness (PHB p.35-36).</p><p>Cost: not legible in the source text; see PHB p.36.</p><p>No encumbrance listed in DMG Appendix O for this item.</p>",
       "weight": 3500,
       "quantity": 1,
-      "cost": "",
+      "cost": "250 gp",
       "source": "PHB",
       "category": "Tack and Harness",
       "carried": true,
       "weightSource": "published",
       "weightRef": "UA p.76",
-      "notes": "UA p.76: 350 lb. Adds 3 to the mount’s AC."
+      "notes": "UA p.76: 350 lb. Adds 3 to the mount’s AC.",
+      "costRef": "PHB p.123 (reference sheet)"
     }
   },
   {
@@ -1531,13 +1532,14 @@
       "description": "<p>Tack and Harness (PHB p.35-36).</p><p>Cost: not legible in the source text; see PHB p.36.</p><p>No encumbrance listed in DMG Appendix O for this item.</p>",
       "weight": 5000,
       "quantity": 1,
-      "cost": "",
+      "cost": "500 gp",
       "source": "PHB",
       "category": "Tack and Harness",
       "carried": true,
       "weightSource": "published",
       "weightRef": "UA p.76",
-      "notes": "UA p.76: 500 lb. Adds 4 to the mount’s AC."
+      "notes": "UA p.76: 500 lb. Adds 4 to the mount’s AC.",
+      "costRef": "PHB p.123 (reference sheet)"
     }
   },
   {

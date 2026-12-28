@@ -25,6 +25,7 @@
         <label class="fld"><span>Weight (gp)</span><input type="number" step="any" name="system.weight" value="{{system.weight}}" data-dtype="Number"></label>
         {{> "systems/frpg1e/templates/item/weight-src.hbs"}}
         <label class="fld"><span>Quantity</span><input type="number" name="system.quantity" value="{{system.quantity}}" data-dtype="Number"></label>
+        <label class="fld"><span>Cost</span><input type="text" name="system.cost" value="{{system.cost}}"></label>
       </div>
       <div class="checks">
         <label class="check"><input type="checkbox" name="system.proficient" {{adnd-checked system.proficient}}> Proficient</label>
@@ -83,6 +84,7 @@
         {{#unless (adnd-eq system.kind "shield")}}<label class="fld"><span>Thieving category</span><select name="system.thiefArmor">{{#each thiefArmorOptions}}<option value="{{value}}" {{adnd-selected value ../system.thiefArmor}}>{{label}}</option>{{/each}}</select></label>{{/unless}}
         <label class="fld"><span>Weight (gp)</span><input type="number" step="any" name="system.weight" value="{{system.weight}}" data-dtype="Number"></label>
         {{> "systems/frpg1e/templates/item/weight-src.hbs"}}
+        <label class="fld"><span>Cost</span><input type="text" name="system.cost" value="{{system.cost}}"></label>
         <label class="check"><input type="checkbox" name="system.equipped" {{adnd-checked system.equipped}}> Worn</label>
       </div>
     </div>

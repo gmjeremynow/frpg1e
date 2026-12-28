@@ -168,6 +168,27 @@ Hooks.once("ready", async () => {
       await game.settings.set(ID, "wornLocationFix", "1");
     } catch (e) { console.warn("frpg1e | worn location", e); }
   }
+  // one-time (0.50.4): weapons, armor and barding already in the world get their PHB/UA price when their Cost is blank
+  if (game.settings.get(ID, "costFix") !== "1") {
+    try {
+      const price = new Map();
+      for (const f of ["weapons", "armor", "equipment"]) {
+        const data = await (await fetch(`systems/${ID}/data/${f}.json`)).json();
+        for (const d of data) if (d.system?.cost) price.set(`${d.type}|${d.name}`, d.system.cost);
+      }
+      const fix = items => items.filter(i => ["weapon", "armor", "gear"].includes(i.type) && !i.system.cost && price.has(`${i.type}|${i.name}`))
+        .map(i => ({ _id: i.id, "system.cost": price.get(`${i.type}|${i.name}`) }));
+      let n = 0;
+      const world = fix(game.items.contents);
+      if (world.length) { await Item.updateDocuments(world); n += world.length; }
+      for (const a of game.actors) {
+        const ups = fix(a.items.contents);
+        if (ups.length) { await a.updateEmbeddedDocuments("Item", ups); n += ups.length; }
+      }
+      await game.settings.set(ID, "costFix", "1");
+      if (n) ui.notifications.info(`1e FRPG: added the PHB/UA price to ${n} weapons, armor and barding items.`);
+    } catch (e) { console.warn("frpg1e | prices", e); }
+  }
   // one-time (0.47.0): containers, animals and vehicles already owned get their container settings from the system data
   if (game.settings.get(ID, "containerFix") !== "1") {
     try {
@@ -583,6 +604,7 @@ function registerSettings() {
   game.settings.register(ID, "sleepFix", { scope: "world", config: false, type: String, default: "" });
   game.settings.register(ID, "magicWeaponFix", { scope: "world", config: false, type: String, default: "" });
   game.settings.register(ID, "wornLocationFix", { scope: "world", config: false, type: String, default: "" });
+  game.settings.register(ID, "costFix", { scope: "world", config: false, type: String, default: "" });
   game.settings.register(ID, "containerFix", { scope: "world", config: false, type: String, default: "" });
   game.settings.register(ID, "weightSourceFix", { scope: "world", config: false, type: String, default: "" });
   game.settings.register(ID, "weightFillFix", { scope: "world", config: false, type: String, default: "" });
