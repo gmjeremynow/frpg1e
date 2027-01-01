@@ -168,6 +168,29 @@ Hooks.once("ready", async () => {
       await game.settings.set(ID, "wornLocationFix", "1");
     } catch (e) { console.warn("frpg1e | worn location", e); }
   }
+  // one-time (0.50.5): aklys and staff sling ranges as printed (UA p.28) on items already in the world, if still unset
+  if (game.settings.get(ID, "rangeFix") !== "1") {
+    try {
+      const fixFor = i => {
+        if (i.type !== "weapon") return null;
+        const m = i.system.missile;
+        if (i.name === "Aklys" && m.short == null && m.medium == null && m.long == null)
+          return { _id: i.id, "system.missile.short": 1, "system.missile.note": "10 ft only, not 10 yd" };
+        if (/^Staff Sling/.test(i.name) && m.short == null && m.medium == null && m.min == null)
+          return { _id: i.id, "system.missile.medium": 6, "system.missile.min": 3 };
+        return null;
+      };
+      let n = 0;
+      const world = game.items.contents.map(fixFor).filter(Boolean);
+      if (world.length) { await Item.updateDocuments(world); n += world.length; }
+      for (const a of game.actors) {
+        const ups = a.items.contents.map(fixFor).filter(Boolean);
+        if (ups.length) { await a.updateEmbeddedDocuments("Item", ups); n += ups.length; }
+      }
+      await game.settings.set(ID, "rangeFix", "1");
+      if (n) ui.notifications.info(`1e FRPG: set the UA ranges on ${n} aklys and staff sling items.`);
+    } catch (e) { console.warn("frpg1e | missile ranges", e); }
+  }
   // one-time (0.50.4): weapons, armor and barding already in the world get their PHB/UA price when their Cost is blank
   if (game.settings.get(ID, "costFix") !== "1") {
     try {
@@ -604,6 +627,7 @@ function registerSettings() {
   game.settings.register(ID, "sleepFix", { scope: "world", config: false, type: String, default: "" });
   game.settings.register(ID, "magicWeaponFix", { scope: "world", config: false, type: String, default: "" });
   game.settings.register(ID, "wornLocationFix", { scope: "world", config: false, type: String, default: "" });
+  game.settings.register(ID, "rangeFix", { scope: "world", config: false, type: String, default: "" });
   game.settings.register(ID, "costFix", { scope: "world", config: false, type: String, default: "" });
   game.settings.register(ID, "containerFix", { scope: "world", config: false, type: String, default: "" });
   game.settings.register(ID, "weightSourceFix", { scope: "world", config: false, type: String, default: "" });

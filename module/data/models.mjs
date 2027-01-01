@@ -514,6 +514,8 @@ export class WeaponData extends foundry.abstract.TypeDataModel {
         short: new f.NumberField({ required: false, nullable: true, initial: null }),
         medium: new f.NumberField({ required: false, nullable: true, initial: null }),
         long: new f.NumberField({ required: false, nullable: true, initial: null }),
+        min: new f.NumberField({ required: false, nullable: true, initial: null }),  // minimum range (staff sling 3")
+        note: str(""),                                                             // range footnote (aklys: 10 ft only)
         acAdj: acAdj()
       }),
       ammo: str(""),

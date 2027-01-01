@@ -5,7 +5,7 @@
  */
 import { getArtIndex, applyArtToData, replaceableImg } from "./monsterart.mjs";
 const ID = "frpg1e";
-const DATA_VERSION = "51";
+const DATA_VERSION = "52";
 const LIST_LABEL = { cleric: "Cleric", druid: "Druid", magicuser: "Magic-User", illusionist: "Illusionist" };
 const ORD = ["Cantrips:", "1st", "2nd", "3rd", "4th", "5th", "6th", "7th", "8th", "9th"];
 

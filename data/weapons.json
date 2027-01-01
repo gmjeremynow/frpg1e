@@ -27,7 +27,7 @@
       ],
       "missile": {
         "rate": "1",
-        "short": null,
+        "short": 1,
         "medium": null,
         "long": null,
         "acAdj": [
@@ -42,7 +42,8 @@
           0,
           0,
           0
-        ]
+        ],
+        "note": "10 ft only, not 10 yd"
       },
       "weight": 35.0,
       "weightText": "35",
@@ -2147,6 +2148,59 @@
     }
   },
   {
+    "name": "Lasso",
+    "type": "weapon",
+    "img": "icons/svg/target.svg",
+    "system": {
+      "attackType": "missile",
+      "damage": {
+        "sm": "0",
+        "l": "0",
+        "smRange": "—",
+        "lRange": "—"
+      },
+      "speed": "",
+      "acAdj": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "missile": {
+        "rate": "½",
+        "short": 1,
+        "medium": 2,
+        "long": 3,
+        "acAdj": [
+          9,
+          8,
+          7,
+          6,
+          5,
+          4,
+          3,
+          2,
+          1,
+          0,
+          -1
+        ]
+      },
+      "weight": 20.0,
+      "weightText": "20",
+      "source": "UA p.27-29 (weapon tables)",
+      "cost": "5 sp",
+      "costRef": "UA p.26",
+      "description": "<p>Does no damage. A hit entangles the target as a harpoon does; while the wielder keeps the line taut it must be broken or cut to get free. 75% chance to dismount a rider, and/or 25% to pull a bipedal target off its feet if it is no more than 50% taller and heavier than the wielder. Several creatures on the line make this more likely. 2 points of cutting damage sever it; a bend bars roll can snap it, one try per instance. (UA p.29)</p>"
+    }
+  },
+  {
     "name": "Mace, Footman’s",
     "type": "weapon",
     "img": "icons/svg/sword.svg",
@@ -3013,7 +3067,7 @@
       "missile": {
         "rate": "½",
         "short": null,
-        "medium": null,
+        "medium": 6,
         "long": 9,
         "acAdj": [
           -5,
@@ -3027,7 +3081,8 @@
           0,
           0,
           0
-        ]
+        ],
+        "min": 3
       },
       "weight": 20,
       "weightText": "20",
@@ -3068,7 +3123,7 @@
       "missile": {
         "rate": "½",
         "short": null,
-        "medium": null,
+        "medium": 6,
         "long": 9,
         "acAdj": [
           -6,
@@ -3082,7 +3137,8 @@
           0,
           0,
           0
-        ]
+        ],
+        "min": 3
       },
       "weight": 20,
       "weightText": "20",

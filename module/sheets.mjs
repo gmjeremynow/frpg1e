@@ -12,6 +12,15 @@ import * as Treasure from "./treasure.mjs";
 import { RACES, MAGIC_CATEGORIES, TREASURE_KINDS, ABILITY_LABELS, PROF_GROUPS, NPC_ROLES, NPC_SERVING } from "./data/models.mjs";
 import { LOYALTY_GROUPS } from "./tables.mjs";
 
+/** Missile ranges as "S/M/L" in inches: a band with no range shows "—", a minimum range shows as "3-6" (UA p.28). */
+export function missileRangeText(m) {
+  if (!m || (m.short == null && m.medium == null && m.long == null)) return "";
+  const band = (v, lo) => v == null ? "—" : (lo != null ? `${lo}-${v}` : `${v}`);
+  const firstSet = m.short != null ? "short" : (m.medium != null ? "medium" : "long");
+  const txt = ["short", "medium", "long"].map(k => band(m[k], k === firstSet ? m.min : null)).join("/");
+  return m.note ? `${txt}″ (${m.note})` : `${txt}″`;
+}
+
 /** Weapon names for the weapon proficiency list (the system's weapon data, PHB/UA), loaded once. */
 let WEAPON_NAMES = null;
 async function weaponNames() {
@@ -461,7 +470,7 @@ export class CharacterSheet extends ADnDActorSheet {
         return new RegExp(`(^|\\s)${p.replace("+", "\\+")}(\\b|$)`).test(i.name) ? "" : p; })(),
       dmgText: `${i.system.damage.sm} / ${i.system.damage.l}`,
       rangeText: i.system.damage.smRange ? `${i.system.damage.smRange} / ${i.system.damage.lRange}` : "",
-      missile: i.system.attackType !== "melee" && i.system.missile.short ? `${i.system.missile.short}/${i.system.missile.medium}/${i.system.missile.long}` : "",
+      missile: i.system.attackType !== "melee" ? missileRangeText(i.system.missile) : "",
       row: Rolls.weaponToHitRow(a, i),
       linked: !!i.getFlag(SYSTEM_ID, "linkedMagic"),
       locOpts: locationOptions(a, i),

@@ -60,10 +60,12 @@
         <label class="fld"><span>Short (&Prime;)</span><input type="number" name="system.missile.short" value="{{system.missile.short}}" data-dtype="Number"></label>
         <label class="fld"><span>Medium (&Prime;)</span><input type="number" name="system.missile.medium" value="{{system.missile.medium}}" data-dtype="Number"></label>
         <label class="fld"><span>Long (&Prime;)</span><input type="number" name="system.missile.long" value="{{system.missile.long}}" data-dtype="Number"></label>
+        <label class="fld"><span>Minimum (&Prime;)</span><input type="number" name="system.missile.min" value="{{system.missile.min}}" data-dtype="Number"></label>
+        <label class="fld"><span>Range note</span><input type="text" name="system.missile.note" value="{{system.missile.note}}"></label>
       </div>
       <table class="ledger acadj"><thead><tr>{{#each acCols}}<th>{{this}}</th>{{/each}}</tr></thead>
         <tbody><tr>{{#each acCols}}<td><input type="number" data-acadj="system.missile.acAdj" data-index="{{this}}" value="{{lookup ../system.missile.acAdj this}}"></td>{{/each}}</tr></tbody></table>
-      <p class="hint">Adjustments are for short range; medium range is −2 and long range −5.{{#if system.ammo}} Damage is for {{system.ammo}}.{{/if}}</p>
+      <p class="hint">Leave a range empty when the weapon has none at that band (shown as —). Adjustments are for short range; medium range is −2 and long range −5.{{#if system.ammo}} Damage is for {{system.ammo}}.{{/if}}</p>
     </div>
     {{/if}}
   {{/if}}
